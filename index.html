@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FitFood Manager - Gestão de Alimentação Saudável</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@0.9.4/css/bulma.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-body">
+            <div class="container has-text-centered">
+                <h1 class="title is-1">
+                    <i class="fas fa-dumbbell"></i> Comida Fitness Gestao
+                </h1>
+                <p class="subtitle is-4">
+                    Gestão Inteligente de Alimentação Saudável 🥗
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <div class="container" style="margin-top: 2rem; margin-bottom: 2rem;">
+        <div class="columns is-multiline">
+            <!-- Estatísticas -->
+            <div class="column is-12">
+                <div class="columns is-multiline">
+                    <div class="column is-3-desktop is-6-tablet">
+                        <div class="stats-card fade-in">
+                            <div class="stats-number" id="totalMeals">0</div>
+                            <p class="has-text-weight-semibold">Refeições Registradas</p>
+                        </div>
+                    </div>
+                    <div class="column is-3-desktop is-6-tablet">
+                        <div class="stats-card fade-in">
+                            <div class="stats-number" id="totalCalories">0</div>
+                            <p class="has-text-weight-semibold">Calorias Total</p>
+                        </div>
+                    </div>
+                    <div class="column is-3-desktop is-6-tablet">
+                        <div class="stats-card fade-in">
+                            <div class="stats-number" id="todayMeals">0</div>
+                            <p class="has-text-weight-semibold">Refeições Hoje</p>
+                        </div>
+                    </div>
+                    <div class="column is-3-desktop is-6-tablet">
+                        <div class="stats-card fade-in">
+                            <div class="stats-number" id="weekStreak">0</div>
+                            <p class="has-text-weight-semibold">Dias Seguidos</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Botões de Exportação -->
+            <div class="column is-12">
+                <div class="glow-card">
+                    <div class="is-flex is-justify-content-space-between is-align-items-center is-flex-wrap-wrap" style="gap: 1rem;">
+                        <h2 class="title is-5 mb-0">
+                            <i class="fas fa-download"></i> Exportar Dados
+                        </h2>
+                        <div class="buttons">
+                            <button class="button btn-pastel-green" onclick="exportToExcel()">
+                                <span class="icon">
+                                    <i class="fas fa-file-excel"></i>
+                                </span>
+                                <span>Excel</span>
+                            </button>
+                            <button class="button btn-pastel-blue" onclick="exportToCSV()">
+                                <span class="icon">
+                                    <i class="fas fa-file-csv"></i>
+                                </span>
+                                <span>CSV</span>
+                            </button>
+                            <button class="button btn-pastel-pink" onclick="exportToPDF()">
+                                <span class="icon">
+                                    <i class="fas fa-file-pdf"></i>
+                                </span>
+                                <span>PDF</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Formulário de Adicionar Alimento -->
+            <div class="column is-12-tablet is-8-desktop">
+                <div class="glow-card">
+                    <h2 class="title is-4">
+                        <i class="fas fa-plus-circle"></i> Adicionar Alimento
+                    </h2>
+                    <form id="foodForm">
+                        <div class="columns is-multiline">
+                            <div class="column is-6">
+                                <div class="field">
+                                    <label class="label">Nome do Alimento</label>
+                                    <div class="control has-icons-left">
+                                        <input class="input" type="text" id="foodName" placeholder="Ex: Banana" required>
+                                        <span class="icon is-small is-left">
+                                            <i class="fas fa-apple-alt"></i>
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="column is-6">
+                                <div class="field">
+                                    <label class="label">Categoria</label>
+                                    <div class="control has-icons-left">
+                                        <div class="select is-fullwidth">
+                                            <select id="foodCategory" required>
+                                                <option value="fruit">🍎 Fruta</option>
+                                                <option value="vegetable">🥬 Vegetal</option>
+                                                <option value="protein">🍗 Proteína</option>
+                                                <option value="grain">🌾 Grãos</option>
+                                            </select>
+                                        </div>
+                                        <span class="icon is-small is-left">
+                                            <i class="fas fa-list"></i>
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="column is-4">
+                                <div class="field">
+                                    <label class="label">Calorias</label>
+                                    <div class="control has-icons-left">
+                                        <input class="input" type="number" id="foodCalories" placeholder="100" required>
+                                        <span class="icon is-small is-left">
+                                            <i class="fas fa-fire"></i>
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="column is-4">
+                                <div class="field">
+                                    <label class="label">Quantidade</label>
+                                    <div class="control has-icons-left">
+                                        <input class="input" type="text" id="foodQuantity" placeholder="1 unidade" required>
+                                        <span class="icon is-small is-left">
+                                            <i class="fas fa-weight"></i>
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="column is-4">
+                                <div class="field">
+                                    <label class="label">Data</label>
+                                    <div class="control has-icons-left">
+                                        <input class="input" type="date" id="foodDate" required>
+                                        <span class="icon is-small is-left">
+                                            <i class="fas fa-calendar"></i>
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="column is-12">
+                                <div class="field">
+                                    <label class="label">Observações</label>
+                                    <div class="control">
+                                        <textarea class="textarea" id="foodNotes" placeholder="Adicione observações opcionais..."></textarea>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="field is-grouped">
+                            <div class="control">
+                                <button type="submit" class="button btn-pastel-green">
+                                    <span class="icon">
+                                        <i class="fas fa-save"></i>
+                                    </span>
+                                    <span id="submitBtnText">Adicionar</span>
+                                </button>
+                            </div>
+                            <div class="control">
+                                <button type="button" class="button btn-pastel-pink" onclick="resetForm()">
+                                    <span class="icon">
+                                        <i class="fas fa-times"></i>
+                                    </span>
+                                    <span>Cancelar</span>
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Lista de Alimentos -->
+                <div class="glow-card" style="margin-top: 2rem;">
+                    <div class="is-flex is-justify-content-space-between is-align-items-center mb-4">
+                        <h2 class="title is-4">
+                            <i class="fas fa-list"></i> Meus Alimentos
+                        </h2>
+                        <div>
+                            <button class="button is-small btn-pastel-blue" onclick="selectAll()">
+                                <i class="fas fa-check-double"></i> Selecionar Todos
+                            </button>
+                            <button class="button is-small is-danger is-light" onclick="deleteSelected()">
+                                <i class="fas fa-trash"></i> Excluir Selecionados
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Filtros -->
+                    <div class="field is-grouped is-grouped-multiline mb-4">
+                        <div class="control">
+                            <button class="button is-small filter-btn btn-pastel-green active" onclick="filterByCategory('all')">
+                                Todos
+                            </button>
+                        </div>
+                        <div class="control">
+                            <button class="button is-small filter-btn badge-fruit" onclick="filterByCategory('fruit')">
+                                🍎 Frutas
+                            </button>
+                        </div>
+                        <div class="control">
+                            <button class="button is-small filter-btn badge-vegetable" onclick="filterByCategory('vegetable')">
+                                🥬 Vegetais
+                            </button>
+                        </div>
+                        <div class="control">
+                            <button class="button is-small filter-btn badge-protein" onclick="filterByCategory('protein')">
+                                🍗 Proteínas
+                            </button>
+                        </div>
+                        <div class="control">
+                            <button class="button is-small filter-btn badge-grain" onclick="filterByCategory('grain')">
+                                🌾 Grãos
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Campo de busca -->
+                    <div class="field mb-4">
+                        <div class="control has-icons-left">
+                            <input class="input" type="text" id="searchInput" placeholder="🔍 Buscar alimentos..." onkeyup="searchFoods()">
+                            <span class="icon is-small is-left">
+                                <i class="fas fa-search"></i>
+                            </span>
+                        </div>
+                    </div>
+
+                    <div id="foodList"></div>
+                </div>
+            </div>
+
+            <!-- Calendário e Dicas -->
+            <div class="column is-12-tablet is-4-desktop">
+                <!-- Calendário -->
+                <div class="glow-card">
+                    <h2 class="title is-5">
+                        <i class="fas fa-calendar-alt"></i> Calendário
+                    </h2>
+                    <div id="calendar"></div>
+                </div>
+
+                <!-- Dicas -->
+                <div class="glow-card" style="margin-top: 1rem;">
+                    <h2 class="title is-5">
+                        <i class="fas fa-lightbulb"></i> Dicas de Alimentação
+                    </h2>
+                    <div id="tipsList"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="./script.js"></script>
+</body>
+</html>
